@@ -78,6 +78,12 @@ export default class World
         this.setWalls()
         this.setSections()
         this.setEasterEggs()
+
+        // Default to Plane mode on start (users can switch back to Car via HUD pill or 'P')
+        if(this.plane)
+        {
+            this.plane.setActive(true, { x: 0, y: 0, z: 0.72, heading: - Math.PI * 0.5 })
+        }
     }
 
     setReveal()
@@ -104,14 +110,24 @@ export default class World
                 }
             }
 
-            // Car
-            this.physics.car.chassis.body.sleep()
-            this.physics.car.chassis.body.position.set(0, 0, 12)
-
-            window.setTimeout(() =>
+            // Vehicle reveal
+            if(this.plane && this.plane.active)
             {
-                this.physics.car.chassis.body.wakeUp()
-            }, 300)
+                this.plane.position.set(0, 0, 1.35)
+                this.plane.heading = - Math.PI * 0.5
+                this.plane.verticalSpeed = - 0.4
+                this.plane.speed = 0
+            }
+            else
+            {
+                this.physics.car.chassis.body.sleep()
+                this.physics.car.chassis.body.position.set(0, 0, 12)
+
+                window.setTimeout(() =>
+                {
+                    this.physics.car.chassis.body.wakeUp()
+                }, 300)
+            }
 
             // Sound
             gsap.fromTo(this.sounds.engine.volume, { master: 0 }, { master: 0.7, duration: 0.5, delay: 0.3, ease: 'power2.in' })

@@ -448,29 +448,60 @@ export default class Plane
             }
             .flight-touch-alt {
                 position: fixed;
-                right: 22px;
-                bottom: 132px;
-                z-index: 20;
+                right: 94px;
+                bottom: 85px;
+                z-index: 25;
                 display: none;
                 flex-direction: column;
                 gap: 10px;
+                user-select: none;
+                -webkit-user-select: none;
             }
             .flight-touch-alt.is-visible {
                 display: flex;
             }
             .flight-alt-btn {
-                width: 50px;
-                height: 50px;
-                border-radius: 50%;
-                border: 2px solid rgba(255, 255, 255, 0.85);
+                width: 60px;
+                height: 60px;
+                border-radius: 10px;
+                border: 2px solid rgba(255, 255, 255, 0.55);
                 background: rgba(31, 36, 44, 0.45);
+                backdrop-filter: blur(6px);
+                -webkit-backdrop-filter: blur(6px);
                 color: #fff;
-                font-size: 18px;
+                font-size: 16px;
                 font-weight: 700;
+                line-height: 1.05;
                 touch-action: none;
                 display: flex;
+                flex-direction: column;
                 align-items: center;
                 justify-content: center;
+                gap: 2px;
+                box-sizing: border-box;
+                padding: 0;
+            }
+            .flight-alt-btn span {
+                font-size: 10px;
+                letter-spacing: 0.06em;
+                opacity: 0.85;
+            }
+            .flight-alt-btn.is-pressed {
+                border-color: #ffffff;
+                background: rgba(255, 255, 255, 0.25);
+            }
+            @media (max-width: 600px) {
+                .mode-hud {
+                    top: 12px;
+                    right: 12px;
+                }
+                .mode-btn {
+                    font-size: 13px;
+                    padding: 6px 12px;
+                }
+                .flight-telemetry .flight-keys {
+                    display: none;
+                }
             }
         `
         document.head.appendChild(style)
@@ -509,20 +540,42 @@ export default class Plane
         const touchAlt = document.createElement('div')
         touchAlt.className = 'flight-touch-alt js-flight-touch-alt'
         touchAlt.innerHTML = `
-            <button type="button" class="flight-alt-btn js-alt-up" aria-label="Ascend">▲</button>
-            <button type="button" class="flight-alt-btn js-alt-dn" aria-label="Descend">▼</button>
+            <button type="button" class="flight-alt-btn js-alt-up" aria-label="Ascend">▲<span>UP</span></button>
+            <button type="button" class="flight-alt-btn js-alt-dn" aria-label="Descend">▼<span>DN</span></button>
         `
         document.body.appendChild(touchAlt)
         this.$touchAlt = touchAlt
 
         const bindHold = (el, prop) =>
         {
-            el.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); this.input[prop] = true })
-            el.addEventListener('touchend', (e) => { e.preventDefault(); e.stopPropagation(); this.input[prop] = false })
-            el.addEventListener('touchcancel', () => { this.input[prop] = false })
-            el.addEventListener('mousedown', (e) => { e.stopPropagation(); this.input[prop] = true })
-            el.addEventListener('mouseup', () => { this.input[prop] = false })
-            el.addEventListener('mouseleave', () => { this.input[prop] = false })
+            let activeTouchId = null
+            el.addEventListener('touchstart', (e) =>
+            {
+                e.preventDefault()
+                e.stopPropagation()
+                const t = e.changedTouches[0]
+                if(t)
+                {
+                    activeTouchId = t.identifier
+                    this.input[prop] = true
+                    el.classList.add('is-pressed')
+                }
+            }, { passive: false })
+            const onTouchEnd = (e) =>
+            {
+                const match = [...e.changedTouches].find((t) => t.identifier === activeTouchId)
+                if(match)
+                {
+                    activeTouchId = null
+                    this.input[prop] = false
+                    el.classList.remove('is-pressed')
+                }
+            }
+            document.addEventListener('touchend', onTouchEnd)
+            document.addEventListener('touchcancel', onTouchEnd)
+            el.addEventListener('mousedown', (e) => { e.stopPropagation(); this.input[prop] = true; el.classList.add('is-pressed') })
+            el.addEventListener('mouseup', () => { this.input[prop] = false; el.classList.remove('is-pressed') })
+            el.addEventListener('mouseleave', () => { this.input[prop] = false; el.classList.remove('is-pressed') })
         }
         bindHold(touchAlt.querySelector('.js-alt-up'), 'ascend')
         bindHold(touchAlt.querySelector('.js-alt-dn'), 'descend')
@@ -569,7 +622,7 @@ export default class Plane
         })
     }
 
-    setActive(_active)
+    setActive(_active, _spawnOverride = null)
     {
         if(this.active === _active) return
         this.active = _active
@@ -579,18 +632,32 @@ export default class Plane
         this.$telemetry.classList.toggle('is-visible', this.active)
         this.$touchAlt.classList.toggle('is-visible', this.active && this.config.touch)
 
+        // Hide unused car brake button while in Fly mode so touch area stays uncluttered
+        if(this.controls.touch && this.controls.touch.brake)
+        {
+            this.controls.touch.brake.$element.style.display = this.active ? 'none' : 'block'
+        }
+
         const body = this.physics.car.chassis.body
 
         if(this.active)
         {
-            // Capture car position & heading cleanly
-            this.position.set(
-                this.car.chassis.object.position.x,
-                this.car.chassis.object.position.y,
-                Math.max(this.minAltitude, this.car.chassis.object.position.z + 0.5)
-            )
-            const euler = new THREE.Euler().setFromQuaternion(this.car.chassis.object.quaternion, 'ZYX')
-            this.heading = euler.z
+            if(_spawnOverride)
+            {
+                this.position.set(_spawnOverride.x, _spawnOverride.y, _spawnOverride.z)
+                this.heading = _spawnOverride.heading
+            }
+            else
+            {
+                // Capture car position & heading cleanly
+                this.position.set(
+                    this.car.chassis.object.position.x,
+                    this.car.chassis.object.position.y,
+                    Math.max(this.minAltitude, this.car.chassis.object.position.z + 0.5)
+                )
+                const euler = new THREE.Euler().setFromQuaternion(this.car.chassis.object.quaternion, 'ZYX')
+                this.heading = euler.z
+            }
             this.speed = 0.08
             this.verticalSpeed = 0.04
             this.bank = 0
@@ -693,8 +760,12 @@ export default class Plane
 
             if(!this.active) return
 
-            // Keep touch alt button synced if user tapped screen after switching
+            // Keep touch controls synced if user tapped screen after switching
             this.$touchAlt.classList.toggle('is-visible', this.config.touch)
+            if(this.controls.touch && this.controls.touch.brake)
+            {
+                this.controls.touch.brake.$element.style.display = 'none'
+            }
 
             const a = this.controls.actions
             const boost = a.boost ? 1 : 0
@@ -717,13 +788,25 @@ export default class Plane
             }
             this.speed = Math.max(- 5, Math.min(maxSpeed, this.speed))
 
-            // Steering + smooth bank
+            // Steering + smooth bank (supports both keyboard and touch joystick!)
             let turnInput = 0
-            if(a.left) turnInput += 1
-            if(a.right) turnInput -= 1
-            const turnRate = 1.85 + Math.abs(this.speed) * 0.025
-            const steerDir = this.speed >= - 0.1 ? 1 : - 1
-            this.heading += turnInput * turnRate * steerDir * dt
+            if(this.controls.touch && this.controls.touch.joystick && this.controls.touch.joystick.active)
+            {
+                const targetHeading = this.controls.touch.joystick.angle.value
+                const diff = Math.atan2(Math.sin(targetHeading - this.heading), Math.cos(targetHeading - this.heading))
+                const maxStep = (2.8 + Math.abs(this.speed) * 0.025) * dt
+                const turn = Math.max(- maxStep, Math.min(maxStep, diff))
+                this.heading += turn
+                turnInput = Math.max(- 1, Math.min(1, diff * 1.4))
+            }
+            else
+            {
+                if(a.left) turnInput += 1
+                if(a.right) turnInput -= 1
+                const turnRate = 1.85 + Math.abs(this.speed) * 0.025
+                const steerDir = this.speed >= - 0.1 ? 1 : - 1
+                this.heading += turnInput * turnRate * steerDir * dt
+            }
 
             const targetBank = - turnInput * (Math.min(Math.abs(this.speed) / 8, 1) * 0.46)
             this.bank += (targetBank - this.bank) * Math.min(1, dt * 8)

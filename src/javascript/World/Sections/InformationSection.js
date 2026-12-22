@@ -31,23 +31,24 @@ export default class InformationSection
 
     setStatic()
     {
-        // Remove Eiffel Tower & French flag stripes (keep pole & finial ball + all other props)
+        // Three.js GLTFLoader strips dots from Blender node names (e.g. 'shadeGray.007' -> 'shadeGray007')
+        const normalizeName = (_name) => (_name || '').replace(/[^a-zA-Z0-9_]/g, '')
         const hiddenBaseNames = new Set([
-            'shadeGray.007',   // Eiffel Tower
-            'shadeRed.005',    // French flag red stripe
-            'shadeWhite.112',  // French flag white stripe
-            'shadeBlue'        // French flag blue stripe
+            'shadeGray007',   // Eiffel Tower
+            'shadeRed005',    // French flag red stripe
+            'shadeWhite112',  // French flag white stripe
+            'shadeBlue'       // French flag blue stripe
         ])
         const hiddenCollisionNames = new Set([
-            'Cube.055',        // Eiffel Tower collision box
-            'Cube.058'         // French flag collision box
+            'Cube055',        // Eiffel Tower collision box
+            'Cube058'         // French flag collision box
         ])
 
         const filteredBase = this.resources.items.informationStaticBase.scene.children.filter(
-            (_child) => !hiddenBaseNames.has(_child.name)
+            (_child) => !hiddenBaseNames.has(normalizeName(_child.name))
         )
         const filteredCollision = this.resources.items.informationStaticCollision.scene.children.filter(
-            (_child) => !hiddenCollisionNames.has(_child.name)
+            (_child) => !hiddenCollisionNames.has(normalizeName(_child.name))
         )
 
         this.objects.add({
@@ -68,10 +69,14 @@ export default class InformationSection
         const white = mats.shades.items.white
         const flameMat = new THREE.MeshBasicMaterial({ color: 0xffc84a })
 
+        const gateX = this.x - 6.75
+        const gateY = this.y + 6.75
+        const gateRot = 0.42
+
         const gateGroup = new THREE.Group()
-        gateGroup.position.set(this.x - 6.17, this.y + 6.37, 0)
+        gateGroup.position.set(gateX, gateY, 0)
         // Angle grand archway toward the default South-East camera for a clear 3/4 view
-        gateGroup.rotation.z = 0.52
+        gateGroup.rotation.z = gateRot
 
         const addBox = (w, d, h, x, y, z, mat) =>
         {
@@ -186,11 +191,11 @@ export default class InformationSection
         labelGeo.center()
         labelGeo.rotateX(Math.PI * 0.5)
 
-        const frontLabel = new THREE.Mesh(labelGeo, white)
+        const frontLabel = new THREE.Mesh(labelGeo, brown)
         frontLabel.position.set(0, - 0.75, friezeZ)
         gateGroup.add(frontLabel)
 
-        const backLabel = new THREE.Mesh(labelGeo, white)
+        const backLabel = new THREE.Mesh(labelGeo, brown)
         backLabel.position.set(0, 0.75, friezeZ)
         backLabel.rotation.z = Math.PI
         gateGroup.add(backLabel)
@@ -248,8 +253,8 @@ export default class InformationSection
         this.objects.add({
             base: emptyBase,
             collision: { children: [colMesh] },
-            offset: new THREE.Vector3(this.x - 6.17, this.y + 6.37, 0),
-            rotation: new THREE.Euler(0, 0, 0.52),
+            offset: new THREE.Vector3(gateX, gateY, 0),
+            rotation: new THREE.Euler(0, 0, gateRot),
             mass: 0
         })
     }
@@ -326,7 +331,7 @@ export default class InformationSection
 
         const flagMesh = new THREE.Mesh(geo, mat)
         // Slight angle toward camera so tricolor reads crisply while waving
-        flagMesh.position.set(this.x - 4.21, this.y + 5.06, 2.82)
+        flagMesh.position.set(this.x - 4.21, this.y + 5.06, 2.86)
         flagMesh.rotation.z = 0.25
         this.container.add(flagMesh)
 

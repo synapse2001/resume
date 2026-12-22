@@ -15,12 +15,12 @@ export default class Floor
         // Geometry
         this.geometry = new THREE.PlaneGeometry(2, 2, 10, 10)
 
-        // Colors
+        // Colors (cool slate-grey studio gradient)
         this.colors = {}
-        this.colors.topLeft = '#f5883c'
-        this.colors.topRight = '#ff9043'
-        this.colors.bottomRight = '#fccf92'
-        this.colors.bottomLeft = '#f5aa58'
+        this.colors.topLeft = '#3d434d'
+        this.colors.topRight = '#4a525e'
+        this.colors.bottomRight = '#68707c'
+        this.colors.bottomLeft = '#555d69'
 
         // Material
         this.material = new FloorMaterial()

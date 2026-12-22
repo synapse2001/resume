@@ -350,15 +350,9 @@ export default class EasterEggs
 
                     window.setTimeout(() =>
                     {
-                        if(window.confirm(`
-You find an egg!
-Here is your code for a 30% discount on https://threejs-journey.xyz
-${code}
-
-Would you like to go on the subscription page?
-                        `))
+                        if(window.confirm(`Hi! It's Agent P — you found an easter egg! (${code})`))
                         {
-                            window.open(`https://threejs-journey.xyz/subscribe/${code}`, '_blank')
+                            window.open('https://github.com/synapse2001', '_blank')
                         }
 
                         window.setTimeout(() =>

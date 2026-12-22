@@ -71,18 +71,17 @@ export default class ProjectsSection
     {
         this.list = [
             {
-                name: 'Three.js Journey',
+                name: 'Work & Impact',
                 imageSources:
                 [
-                    './models/projects/threejsJourney/slideA.webp',
-                    './models/projects/threejsJourney/slideB.webp',
-                    './models/projects/threejsJourney/slideC.webp',
-                    './models/projects/threejsJourney/slideD.webp'
+                    './models/projects/aaImpact/slideA.webp',
+                    './models/projects/aaImpact/slideB.webp',
+                    './models/projects/aaImpact/slideC.webp'
                 ],
-                floorTexture: this.resources.items.projectsThreejsJourneyFloorTexture,
+                floorTexture: this.resources.items.projectsAaImpactFloorTexture,
                 link:
                 {
-                    href: 'https://threejs-journey.com?c=p3',
+                    href: 'https://synapse2001.github.io/curriculum_vitae/',
                     x: - 4.8,
                     y: - 3,
                     halfExtents:
@@ -91,78 +90,20 @@ export default class ProjectsSection
                         y: 1.5
                     }
                 },
-                distinctions:
-                [
-                    { type: 'fwa', x: 3.95, y: 4.15 }
-                ]
+                distinctions: []
             },
             {
-                name: 'Chartogne Taillet',
+                name: 'VisionAware',
                 imageSources:
                 [
-                    './models/projects/chartogne/slideA.jpg',
-                    './models/projects/chartogne/slideB.jpg',
-                    './models/projects/chartogne/slideC.jpg'
+                    './models/projects/visionaware/slideA.webp',
+                    './models/projects/visionaware/slideB.webp',
+                    './models/projects/visionaware/slideC.webp'
                 ],
-                floorTexture: this.resources.items.projectsChartogneFloorTexture,
+                floorTexture: this.resources.items.projectsVisionawareFloorTexture,
                 link:
                 {
-                    href: 'https://chartogne-taillet.com',
-                    x: - 4.8,
-                    y: - 3.3,
-                    halfExtents:
-                    {
-                        x: 3.2,
-                        y: 1.5
-                    }
-                },
-                distinctions:
-                [
-                    { type: 'awwwards', x: 3.95, y: 4.15 },
-                    { type: 'fwa', x: 5.6, y: 4.15 },
-                    { type: 'cssda', x: 7.2, y: 4.15 }
-                ]
-            },
-            {
-                name: 'Bonhomme | 10 ans',
-                imageSources:
-                [
-                    './models/projects/bonhomme10ans/slideA.webp',
-                    './models/projects/bonhomme10ans/slideB.webp',
-                    './models/projects/bonhomme10ans/slideC.webp',
-                    './models/projects/bonhomme10ans/slideD.webp'
-                ],
-                floorTexture: this.resources.items.projectsBonhomme10ansFloorTexture,
-                link:
-                {
-                    href: 'https://anniversary.bonhommeparis.com/',
-                    x: - 4.8,
-                    y: - 2,
-                    halfExtents:
-                    {
-                        x: 3.2,
-                        y: 1.5
-                    }
-                },
-                distinctions:
-                [
-                    { type: 'awwwards', x: 3.95, y: 4.15 },
-                    { type: 'fwa', x: 5.6, y: 4.15 },
-                ]
-            },
-            {
-                name: 'Luni.app',
-                imageSources:
-                [
-                    './models/projects/luni/slideA.webp',
-                    './models/projects/luni/slideB.webp',
-                    './models/projects/luni/slideC.webp',
-                    './models/projects/luni/slideD.webp'
-                ],
-                floorTexture: this.resources.items.projectsLuniFloorTexture,
-                link:
-                {
-                    href: 'https://luni.app',
+                    href: 'https://visionaware.vercel.app/',
                     x: - 4.8,
                     y: - 3,
                     halfExtents:
@@ -171,101 +112,20 @@ export default class ProjectsSection
                         y: 1.5
                     }
                 },
-                distinctions:
-                [
-                    { type: 'awwwards', x: 3.95, y: 4.15 },
-                    { type: 'fwa', x: 5.6, y: 4.15 },
-                ]
+                distinctions: []
             },
             {
-                name: 'Madbox',
+                name: 'Visionary',
                 imageSources:
                 [
-                    './models/projects/madbox/slideA.jpg',
-                    './models/projects/madbox/slideB.jpg',
-                    './models/projects/madbox/slideC.jpg'
+                    './models/projects/visionary/slideA.webp',
+                    './models/projects/visionary/slideB.webp',
+                    './models/projects/visionary/slideC.webp'
                 ],
-                floorTexture: this.resources.items.projectsMadboxFloorTexture,
+                floorTexture: this.resources.items.projectsVisionaryFloorTexture,
                 link:
                 {
-                    href: 'https://madbox.io',
-                    x: - 4.8,
-                    y: - 4,
-                    halfExtents:
-                    {
-                        x: 3.2,
-                        y: 1.5
-                    }
-                },
-                distinctions:
-                [
-                    { type: 'awwwards', x: 3.95, y: 4.15 },
-                    { type: 'fwa', x: 5.6, y: 4.15 }
-                ]
-            },
-            {
-                name: 'Scout',
-                imageSources:
-                [
-                    './models/projects/scout/slideA.jpg',
-                    './models/projects/scout/slideB.jpg',
-                    './models/projects/scout/slideC.jpg'
-                ],
-                floorTexture: this.resources.items.projectsScoutFloorTexture,
-                link:
-                {
-                    href: 'https://fromscout.com',
-                    x: - 4.8,
-                    y: - 2,
-                    halfExtents:
-                    {
-                        x: 3.2,
-                        y: 1.5
-                    }
-                },
-                distinctions:
-                [
-                ]
-            },
-            // {
-            //     name: 'Zenly',
-            //     imageSources:
-            //     [
-            //         './models/projects/zenly/slideA.jpg',
-            //         './models/projects/zenly/slideB.jpg',
-            //         './models/projects/zenly/slideC.jpg'
-            //     ],
-            //     floorTexture: this.resources.items.projectsZenlyFloorTexture,
-            //     link:
-            //     {
-            //         href: 'https://zen.ly',
-            //         x: - 4.8,
-            //         y: - 4.2,
-            //         halfExtents:
-            //         {
-            //             x: 3.2,
-            //             y: 1.5
-            //         }
-            //     },
-            //     distinctions:
-            //     [
-            //         { type: 'awwwards', x: 3.95, y: 4.15 },
-            //         { type: 'fwa', x: 5.6, y: 4.15 },
-            //         { type: 'cssda', x: 7.2, y: 4.15 }
-            //     ]
-            // },
-            {
-                name: 'priorHoldings',
-                imageSources:
-                [
-                    './models/projects/priorHoldings/slideA.jpg',
-                    './models/projects/priorHoldings/slideB.jpg',
-                    './models/projects/priorHoldings/slideC.jpg'
-                ],
-                floorTexture: this.resources.items.projectsPriorHoldingsFloorTexture,
-                link:
-                {
-                    href: 'https://prior.co.jp/discover/',
+                    href: 'https://visionary-stable.vercel.app/',
                     x: - 4.8,
                     y: - 3,
                     halfExtents:
@@ -274,117 +134,118 @@ export default class ProjectsSection
                         y: 1.5
                     }
                 },
-                distinctions:
-                [
-                    { type: 'awwwards', x: 3.95, y: 4.15 },
-                    { type: 'fwa', x: 5.6, y: 4.15 },
-                    { type: 'cssda', x: 7.2, y: 4.15 }
-                ]
+                distinctions: []
             },
             {
-                name: 'orano',
+                name: 'Sailor',
                 imageSources:
                 [
-                    './models/projects/orano/slideA.jpg',
-                    './models/projects/orano/slideB.jpg',
-                    './models/projects/orano/slideC.jpg'
+                    './models/projects/sailor/slideA.webp',
+                    './models/projects/sailor/slideB.webp',
+                    './models/projects/sailor/slideC.webp'
                 ],
-                floorTexture: this.resources.items.projectsOranoFloorTexture,
+                floorTexture: this.resources.items.projectsSailorFloorTexture,
                 link:
                 {
-                    href: 'https://orano.imm-g-prod.com/experience/innovation/en',
+                    href: 'https://sailor-sales.vercel.app/',
                     x: - 4.8,
-                    y: - 3.4,
+                    y: - 3,
                     halfExtents:
                     {
                         x: 3.2,
                         y: 1.5
                     }
                 },
-                distinctions:
-                [
-                    { type: 'awwwards', x: 3.95, y: 4.15 },
-                    { type: 'fwa', x: 5.6, y: 4.15 },
-                    { type: 'cssda', x: 7.2, y: 4.15 }
-                ]
+                distinctions: []
             },
             {
-                name: 'citrixRedbull',
+                name: 'MindPulse',
                 imageSources:
                 [
-                    './models/projects/citrixRedbull/slideA.jpg',
-                    './models/projects/citrixRedbull/slideB.jpg',
-                    './models/projects/citrixRedbull/slideC.jpg'
+                    './models/projects/mindpulse/slideA.webp',
+                    './models/projects/mindpulse/slideB.webp',
+                    './models/projects/mindpulse/slideC.webp'
                 ],
-                floorTexture: this.resources.items.projectsCitrixRedbullFloorTexture,
+                floorTexture: this.resources.items.projectsMindpulseFloorTexture,
                 link:
                 {
-                    href: 'https://thenewmobileworkforce.imm-g-prod.com/',
+                    href: 'https://github.com/synapse2001/gdg-gagan-mindpulse',
                     x: - 4.8,
-                    y: - 4.4,
+                    y: - 3,
                     halfExtents:
                     {
                         x: 3.2,
                         y: 1.5
                     }
                 },
-                distinctions:
-                [
-                    { type: 'awwwards', x: 3.95, y: 4.15 },
-                    { type: 'fwa', x: 5.6, y: 4.15 },
-                    { type: 'cssda', x: 7.2, y: 4.15 }
-                ]
+                distinctions: []
             },
-            // {
-            //     name: 'gleecChat',
-            //     imageSources:
-            //     [
-            //         './models/projects/gleecChat/slideA.jpg',
-            //         './models/projects/gleecChat/slideB.jpg',
-            //         './models/projects/gleecChat/slideC.jpg',
-            //         './models/projects/gleecChat/slideD.jpg'
-            //     ],
-            //     floorTexture: this.resources.items.projectsGleecChatFloorTexture,
-            //     link:
-            //     {
-            //         href: 'http://gleec.imm-g-prod.com',
-            //         x: - 4.8,
-            //         y: - 3.4,
-            //         halfExtents:
-            //         {
-            //             x: 3.2,
-            //             y: 1.5
-            //         }
-            //     },
-            //     distinctions:
-            //     [
-            //         { type: 'awwwards', x: 3.95, y: 4.15 },
-            //         { type: 'fwa', x: 5.6, y: 4.15 },
-            //         { type: 'cssda', x: 7.2, y: 4.15 }
-            //     ]
-            // },
-            // {
-            //     name: 'keppler',
-            //     imageSources:
-            //     [
-            //         './models/projects/keppler/slideA.jpg',
-            //         './models/projects/keppler/slideB.jpg',
-            //         './models/projects/keppler/slideC.jpg'
-            //     ],
-            //     floorTexture: this.resources.items.projectsKepplerFloorTexture,
-            //     link:
-            //     {
-            //         href: 'https://brunosimon.github.io/keppler/',
-            //         x: 2.75,
-            //         y: - 1.1,
-            //         halfExtents:
-            //         {
-            //             x: 3.2,
-            //             y: 1.5
-            //         }
-            //     },
-            //     distinctions: []
-            // }
+            {
+                name: 'PromptMedia',
+                imageSources:
+                [
+                    './models/projects/promptmedia/slideA.webp',
+                    './models/projects/promptmedia/slideB.webp',
+                    './models/projects/promptmedia/slideC.webp'
+                ],
+                floorTexture: this.resources.items.projectsPromptmediaFloorTexture,
+                link:
+                {
+                    href: 'https://github.com/synapse2001/PromptMedia',
+                    x: - 4.8,
+                    y: - 3,
+                    halfExtents:
+                    {
+                        x: 3.2,
+                        y: 1.5
+                    }
+                },
+                distinctions: []
+            },
+            {
+                name: 'Artefact',
+                imageSources:
+                [
+                    './models/projects/artefact/slideA.webp',
+                    './models/projects/artefact/slideB.webp',
+                    './models/projects/artefact/slideC.webp'
+                ],
+                floorTexture: this.resources.items.projectsArtefactFloorTexture,
+                link:
+                {
+                    href: 'https://artefact-zeta.vercel.app/',
+                    x: - 4.8,
+                    y: - 3,
+                    halfExtents:
+                    {
+                        x: 3.2,
+                        y: 1.5
+                    }
+                },
+                distinctions: []
+            },
+            {
+                name: 'Ai-Invoice',
+                imageSources:
+                [
+                    './models/projects/ainvoice/slideA.webp',
+                    './models/projects/ainvoice/slideB.webp',
+                    './models/projects/ainvoice/slideC.webp'
+                ],
+                floorTexture: this.resources.items.projectsAinvoiceFloorTexture,
+                link:
+                {
+                    href: 'https://ainvoice.vercel.app/',
+                    x: - 4.8,
+                    y: - 3,
+                    halfExtents:
+                    {
+                        x: 3.2,
+                        y: 1.5
+                    }
+                },
+                distinctions: []
+            }
         ]
     }
 

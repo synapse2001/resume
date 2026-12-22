@@ -1,4 +1,7 @@
 import * as THREE from 'three'
+import { FontLoader } from 'three/examples/jsm/loaders/FontLoader.js'
+import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js'
+import helvetikerBold from 'three/examples/fonts/helvetiker_bold.typeface.json'
 
 export default class IntroSection
 {
@@ -159,118 +162,152 @@ export default class IntroSection
 
     setTitles()
     {
-        // Title
+        const fontLoader = new FontLoader()
+        const font = fontLoader.parse(helvetikerBold)
+
+        const createBlock = (text, opts) =>
+        {
+            const geometry = new TextGeometry(text, {
+                font,
+                size: opts.size,
+                depth: opts.depth,
+                curveSegments: 6,
+                bevelEnabled: true,
+                bevelThickness: opts.bevelThickness,
+                bevelSize: opts.bevelSize,
+                bevelSegments: 2
+            })
+            geometry.computeBoundingBox()
+            geometry.center()
+
+            if(opts.upright)
+            {
+                geometry.rotateX(Math.PI * 0.5)
+                geometry.computeBoundingBox()
+            }
+
+            const box = new THREE.Box3()
+            box.copy(geometry.boundingBox)
+            const size = new THREE.Vector3()
+            box.getSize(size)
+
+            const mesh = new THREE.Mesh(geometry)
+            mesh.name = opts.materialName || 'shadeWhite'
+
+            const base = new THREE.Group()
+            base.add(mesh)
+
+            const collisionMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1))
+            collisionMesh.name = 'Cube'
+            collisionMesh.scale.set(size.x, size.y, size.z)
+
+            const collision = new THREE.Group()
+            collision.add(collisionMesh)
+
+            return { base, collision, size }
+        }
+
+        // Top row: knockable upright 3D letters spelling "GAGAN AGARWAL"
+        const topLines = [
+            { text: 'GAGAN AGARWAL', size: 1.08, depth: 0.36, bevelThickness: 0.03, bevelSize: 0.025, letterGap: 0.16, wordGap: 0.72, y: - 9.48, materialName: 'shadeWhite' }
+        ]
+
+        for(const line of topLines)
+        {
+            const glyphs = []
+            let totalWidth = 0
+
+            for(let i = 0; i < line.text.length; i++)
+            {
+                const ch = line.text[i]
+                if(ch === ' ')
+                {
+                    glyphs.push({ space: true, width: line.wordGap })
+                    totalWidth += line.wordGap
+                }
+                else
+                {
+                    const block = createBlock(ch, {
+                        size: line.size,
+                        depth: line.depth,
+                        bevelThickness: line.bevelThickness,
+                        bevelSize: line.bevelSize,
+                        upright: true,
+                        materialName: line.materialName
+                    })
+                    glyphs.push({ space: false, block })
+                    totalWidth += block.size.x + line.letterGap
+                }
+            }
+            totalWidth -= line.letterGap
+
+            let cursorX = this.x - totalWidth * 0.5
+            for(const item of glyphs)
+            {
+                if(item.space)
+                {
+                    cursorX += item.width
+                    continue
+                }
+                const { base, collision, size } = item.block
+                const cx = cursorX + size.x * 0.5
+                const cz = size.z * 0.5 + 0.01
+
+                this.objects.add({
+                    base,
+                    collision,
+                    offset: new THREE.Vector3(cx, line.y, cz),
+                    rotation: new THREE.Euler(0, 0, 0),
+                    shadow: { sizeX: size.x + 0.6, sizeY: size.y + 1.0, offsetZ: - size.z * 0.48, alpha: 0.4 },
+                    mass: 1.5,
+                    sleep: true,
+                    soundName: 'brick'
+                })
+
+                cursorX += size.x + line.letterGap
+            }
+        }
+
+        // Subtitle words resting in front (mirrors CREATIVE / DEV placement)
+        const dataBlock = createBlock('DATA', {
+            size: 0.66,
+            depth: 0.28,
+            bevelThickness: 0.025,
+            bevelSize: 0.02,
+            upright: false,
+            materialName: 'shadeOrange'
+        })
+        const sciBlock = createBlock('SCIENTIST', {
+            size: 0.66,
+            depth: 0.28,
+            bevelThickness: 0.025,
+            bevelSize: 0.02,
+            upright: false,
+            materialName: 'shadeWhite'
+        })
+        const subGap = 0.55
+        const subTotal = dataBlock.size.x + subGap + sciBlock.size.x
+        const subStart = this.x - subTotal * 0.5
+
         this.objects.add({
-            base: this.resources.items.introBBase.scene,
-            collision: this.resources.items.introBCollision.scene,
-            offset: new THREE.Vector3(0, 0, 0),
-            rotation: new THREE.Euler(0, 0, 0),
-            shadow: { sizeX: 1.5, sizeY: 1.5, offsetZ: - 0.6, alpha: 0.4 },
+            base: dataBlock.base,
+            collision: dataBlock.collision,
+            offset: new THREE.Vector3(subStart + dataBlock.size.x * 0.5, - 11.75, dataBlock.size.z * 0.5 + 0.02),
+            rotation: new THREE.Euler(0, 0, 0.08),
+            shadow: { sizeX: dataBlock.size.x + 0.6, sizeY: dataBlock.size.y + 0.7, offsetZ: - dataBlock.size.z * 0.45, alpha: 0.35 },
             mass: 1.5,
+            sleep: true,
             soundName: 'brick'
         })
+
         this.objects.add({
-            base: this.resources.items.introRBase.scene,
-            collision: this.resources.items.introRCollision.scene,
-            offset: new THREE.Vector3(0, 0, 0),
-            rotation: new THREE.Euler(0, 0, 0),
-            shadow: { sizeX: 1.5, sizeY: 1.5, offsetZ: - 0.6, alpha: 0.4 },
+            base: sciBlock.base,
+            collision: sciBlock.collision,
+            offset: new THREE.Vector3(subStart + dataBlock.size.x + subGap + sciBlock.size.x * 0.5, - 11.78, sciBlock.size.z * 0.5 + 0.02),
+            rotation: new THREE.Euler(0, 0, - 0.04),
+            shadow: { sizeX: sciBlock.size.x + 0.6, sizeY: sciBlock.size.y + 0.7, offsetZ: - sciBlock.size.z * 0.45, alpha: 0.35 },
             mass: 1.5,
-            soundName: 'brick'
-        })
-        this.objects.add({
-            base: this.resources.items.introUBase.scene,
-            collision: this.resources.items.introUCollision.scene,
-            offset: new THREE.Vector3(0, 0, 0),
-            rotation: new THREE.Euler(0, 0, 0),
-            shadow: { sizeX: 1.5, sizeY: 1.5, offsetZ: - 0.6, alpha: 0.4 },
-            mass: 1.5,
-            soundName: 'brick'
-        })
-        this.objects.add({
-            base: this.resources.items.introNBase.scene,
-            collision: this.resources.items.introNCollision.scene,
-            offset: new THREE.Vector3(0, 0, 0),
-            rotation: new THREE.Euler(0, 0, 0),
-            duplicated: true,
-            shadow: { sizeX: 1.5, sizeY: 1.5, offsetZ: - 0.6, alpha: 0.4 },
-            mass: 1.5,
-            soundName: 'brick'
-        })
-        this.objects.add({
-            base: this.resources.items.introOBase.scene,
-            collision: this.resources.items.introOCollision.scene,
-            offset: new THREE.Vector3(0, 0, 0),
-            rotation: new THREE.Euler(0, 0, 0),
-            duplicated: true,
-            shadow: { sizeX: 1.5, sizeY: 1.5, offsetZ: - 0.6, alpha: 0.4 },
-            mass: 1.5,
-            soundName: 'brick'
-        })
-        this.objects.add({
-            base: this.resources.items.introSBase.scene,
-            collision: this.resources.items.introSCollision.scene,
-            offset: new THREE.Vector3(0, 0, 0),
-            rotation: new THREE.Euler(0, 0, 0),
-            shadow: { sizeX: 1.5, sizeY: 1.5, offsetZ: - 0.6, alpha: 0.4 },
-            mass: 1.5,
-            soundName: 'brick'
-        })
-        this.objects.add({
-            base: this.resources.items.introIBase.scene,
-            collision: this.resources.items.introICollision.scene,
-            offset: new THREE.Vector3(0, 0, 0),
-            rotation: new THREE.Euler(0, 0, 0),
-            shadow: { sizeX: 1.5, sizeY: 1.5, offsetZ: - 0.6, alpha: 0.4 },
-            mass: 1.5,
-            soundName: 'brick'
-        })
-        this.objects.add({
-            base: this.resources.items.introMBase.scene,
-            collision: this.resources.items.introMCollision.scene,
-            offset: new THREE.Vector3(0, 0, 0),
-            rotation: new THREE.Euler(0, 0, 0),
-            shadow: { sizeX: 1.5, sizeY: 1.5, offsetZ: - 0.6, alpha: 0.4 },
-            mass: 1.5,
-            soundName: 'brick'
-        })
-        this.objects.add({
-            base: this.resources.items.introOBase.scene,
-            collision: this.resources.items.introOCollision.scene,
-            offset: new THREE.Vector3(3.95, 0, 0),
-            rotation: new THREE.Euler(0, 0, 0),
-            duplicated: true,
-            shadow: { sizeX: 1.5, sizeY: 1.5, offsetZ: - 0.6, alpha: 0.4 },
-            mass: 1.5,
-            soundName: 'brick'
-        })
-        this.objects.add({
-            base: this.resources.items.introNBase.scene,
-            collision: this.resources.items.introNCollision.scene,
-            offset: new THREE.Vector3(5.85, 0, 0),
-            rotation: new THREE.Euler(0, 0, 0),
-            duplicated: true,
-            shadow: { sizeX: 1.5, sizeY: 1.5, offsetZ: - 0.6, alpha: 0.4 },
-            mass: 1.5,
-            soundName: 'brick'
-        })
-        this.objects.add({
-            base: this.resources.items.introCreativeBase.scene,
-            collision: this.resources.items.introCreativeCollision.scene,
-            offset: new THREE.Vector3(0, 0, 0),
-            rotation: new THREE.Euler(0, 0, 0.25),
-            shadow: { sizeX: 5, sizeY: 1.5, offsetZ: - 0.6, alpha: 0.3 },
-            mass: 1.5,
-            sleep: false,
-            soundName: 'brick'
-        })
-        this.objects.add({
-            base: this.resources.items.introDevBase.scene,
-            collision: this.resources.items.introDevCollision.scene,
-            offset: new THREE.Vector3(0, 0, 0),
-            rotation: new THREE.Euler(0, 0, 0),
-            shadow: { sizeX: 2.5, sizeY: 1.5, offsetZ: - 0.6, alpha: 0.3 },
-            mass: 1.5,
+            sleep: true,
             soundName: 'brick'
         })
     }

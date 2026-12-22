@@ -16,12 +16,12 @@ export default class ThreejsJourney
         this.$no = this.$container.querySelector('.js-no')
         this.step = 0
         this.maxStep = this.$messages.length - 1
-        this.seenCount = window.localStorage.getItem('threejsJourneySeenCount') || 0
+        this.seenCount = window.localStorage.getItem('resumePopupSeenCount') || 0
         this.seenCount = parseInt(this.seenCount)
         this.shown = false
         this.traveledDistance = 0
         this.minTraveledDistance = (this.config.debug ? 5 : 75) * (this.seenCount + 1)
-        this.prevent = !!window.localStorage.getItem('threejsJourneyPrevent')
+        this.prevent = !!window.localStorage.getItem('resumePopupPrevent')
 
         if(this.config.debug)
             this.start()
@@ -55,7 +55,7 @@ export default class ThreejsJourney
             {
                 this.hide()
             })
-            window.localStorage.setItem('threejsJourneyPrevent', 1)
+            window.localStorage.setItem('resumePopupPrevent', 1)
         })
 
         this.$no.addEventListener('click', () =>
@@ -127,10 +127,9 @@ export default class ThreejsJourney
 //             `,
 //             'color: #705df2;'
 //         )
-        console.log('%cWhat are you doing here?! you sneaky developer...', 'color: #32ffce');
-        console.log('%cDo you want to learn how this portfolio has been made?', 'color: #32ffce');
-        console.log('%cCheckout Three.js Journey 👉 https://threejs-journey.com?c=p2', 'color: #32ffce');
-        console.log('%c— Bruno', 'color: #777777');
+        console.log('%cHi! It\'s Agent P (Gagan Agarwal) — Data Scientist @ American Airlines', 'color: #32ffce');
+        console.log('%cGitHub: https://github.com/synapse2001 | LinkedIn: https://www.linkedin.com/in/gaganagrawala/', 'color: #32ffce');
+        console.log('%cBuilt on Bruno Simon\'s MIT folio-2019 template.', 'color: #777777');
     }
 
     hide()
@@ -166,7 +165,7 @@ export default class ThreejsJourney
 
         this.shown = true
         
-        window.localStorage.setItem('threejsJourneySeenCount', this.seenCount + 1)
+        window.localStorage.setItem('resumePopupSeenCount', this.seenCount + 1)
     }
 
     updateMessages()

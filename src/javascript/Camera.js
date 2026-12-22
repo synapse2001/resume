@@ -73,7 +73,7 @@ export default class Camera
     setInstance()
     {
         // Set up
-        this.instance = new THREE.PerspectiveCamera(40, this.sizes.viewport.width / this.sizes.viewport.height, 1, 80)
+        this.instance = new THREE.PerspectiveCamera(40, this.sizes.viewport.width / this.sizes.viewport.height, 1, 180)
         this.instance.up.set(0, 0, 1)
         this.instance.position.copy(this.angle.value)
         this.instance.lookAt(new THREE.Vector3())
@@ -117,6 +117,8 @@ export default class Camera
         this.zoom.amplitude = 15
         this.zoom.value = this.config.cyberTruck ? 0.3 : 0.5
         this.zoom.targetValue = this.zoom.value
+        this.zoom.altitudeOffset = 0
+        this.zoom.altitudeEased = 0
         this.zoom.distance = this.zoom.minDistance + this.zoom.amplitude * this.zoom.value
 
         // Listen to mousewheel event
@@ -158,7 +160,8 @@ export default class Camera
         this.time.on('tick', () =>
         {
             this.zoom.value += (this.zoom.targetValue - this.zoom.value) * this.zoom.easing
-            this.zoom.distance = this.zoom.minDistance + this.zoom.amplitude * this.zoom.value
+            this.zoom.altitudeEased += (this.zoom.altitudeOffset - this.zoom.altitudeEased) * 0.08
+            this.zoom.distance = this.zoom.minDistance + this.zoom.amplitude * this.zoom.value + this.zoom.altitudeEased
         })
     }
 

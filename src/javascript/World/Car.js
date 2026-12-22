@@ -112,7 +112,7 @@ export default class Car
         this.chassis.oldPosition = this.chassis.object.position.clone()
         this.container.add(this.chassis.object)
 
-        this.shadows.add(this.chassis.object, { sizeX: 3, sizeY: 2, offsetZ: 0.2 })
+        this.shadowItem = this.shadows.add(this.chassis.object, { sizeX: 3, sizeY: 2, offsetZ: 0.2 })
 
         // Time tick
         this.time.on('tick', () =>
@@ -121,14 +121,17 @@ export default class Car
             this.chassis.oldPosition = this.chassis.object.position.clone()
 
             // Update if mode physics
-            if(!this.transformControls.enabled)
+            if(!this.transformControls.enabled && !this.flying)
             {
                 this.chassis.object.position.copy(this.physics.car.chassis.body.position).add(this.chassis.offset)
                 this.chassis.object.quaternion.copy(this.physics.car.chassis.body.quaternion)
             }
 
             // Update position
-            this.position.copy(this.chassis.object.position)
+            if(!this.flying)
+            {
+                this.position.copy(this.chassis.object.position)
+            }
         })
     }
 
@@ -253,7 +256,7 @@ export default class Car
         // Time tick
         this.time.on('tick', () =>
         {
-            if(!this.transformControls.enabled)
+            if(!this.transformControls.enabled && !this.flying)
             {
                 for(const _wheelKey in this.physics.car.wheels.bodies)
                 {

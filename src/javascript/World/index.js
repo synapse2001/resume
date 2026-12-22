@@ -6,6 +6,7 @@ import Physics from './Physics.js'
 import Zones from './Zones.js'
 import Objects from './Objects.js'
 import Car from './Car.js'
+import Plane from './Plane.js'
 import Areas from './Areas.js'
 import Tiles from './Tiles.js'
 import Walls from './Walls.js'
@@ -71,6 +72,7 @@ export default class World
         this.setZones()
         this.setObjects()
         this.setCar()
+        this.setPlane()
         this.areas.car = this.car
         this.setTiles()
         this.setWalls()
@@ -395,6 +397,22 @@ export default class World
             config: this.config
         })
         this.container.add(this.car.container)
+    }
+
+    setPlane()
+    {
+        this.plane = new Plane({
+            time: this.time,
+            car: this.car,
+            physics: this.physics,
+            materials: this.materials,
+            controls: this.controls,
+            camera: this.camera,
+            config: this.config
+        })
+        this.container.add(this.plane.container)
+        this.container.add(this.plane.shadowMesh)
+        this.container.add(this.plane.contrails.container)
     }
 
     setSections()

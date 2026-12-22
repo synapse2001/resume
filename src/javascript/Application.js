@@ -117,10 +117,17 @@ export default class Application
 
         this.time.on('tick', () =>
         {
-            if(this.world && this.world.car)
+            if(this.world && this.world.plane && this.world.plane.active)
+            {
+                this.camera.target.x = this.world.plane.position.x
+                this.camera.target.y = this.world.plane.position.y
+                this.camera.target.z = this.world.plane.position.z * 0.45
+            }
+            else if(this.world && this.world.car)
             {
                 this.camera.target.x = this.world.car.chassis.object.position.x
                 this.camera.target.y = this.world.car.chassis.object.position.y
+                this.camera.target.z = 0
             }
         })
     }
@@ -248,7 +255,16 @@ export default class Application
 
         this.time.on('tick', () =>
         {
-            if(this.world.physics)
+            if(this.world.plane && this.world.plane.active)
+            {
+                this.title.absolutePosition += this.world.plane.speed * 0.015
+
+                if(this.title.absolutePosition < 0)
+                {
+                    this.title.absolutePosition = 0
+                }
+            }
+            else if(this.world.physics)
             {
                 this.title.absolutePosition += this.world.physics.car.forwardSpeed
 
@@ -263,7 +279,8 @@ export default class Application
         {
             this.title.position = Math.round(this.title.absolutePosition % this.title.width)
 
-            document.title = `${'_'.repeat(this.title.width - this.title.position)}🚗${'_'.repeat(this.title.position)}`
+            const icon = (this.world.plane && this.world.plane.active) ? '✈️' : '🚗'
+            document.title = `${'_'.repeat(this.title.width - this.title.position)}${icon}${'_'.repeat(this.title.position)}`
         }, this.title.frequency)
     }
 

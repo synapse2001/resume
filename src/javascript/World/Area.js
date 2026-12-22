@@ -281,7 +281,8 @@ export default class Area extends EventEmitter
         {
             if(this.testCar)
             {
-                const isIn = Math.abs(this.car.position.x - this.position.x) < Math.abs(this.halfExtents.x) && Math.abs(this.car.position.y - this.position.y) < Math.abs(this.halfExtents.y)
+                const isLowEnough = this.car.position.z < 3.5
+                const isIn = isLowEnough && Math.abs(this.car.position.x - this.position.x) < Math.abs(this.halfExtents.x) && Math.abs(this.car.position.y - this.position.y) < Math.abs(this.halfExtents.y)
 
                 if(isIn !== this.isIn)
                 {

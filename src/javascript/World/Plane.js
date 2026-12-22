@@ -32,6 +32,7 @@ export default class Plane
         this.container.visible = false
 
         this.setModel()
+        this.setPhysics()
         this.setShadow()
         this.setContrails()
         this.setUI()
@@ -321,6 +322,66 @@ export default class Plane
         this.model.add(this.gear)
     }
 
+    setPhysics()
+    {
+        // Compound kinematic body (fuselage + wings + gear reach) so low-altitude flight
+        // physically knocks over GAGAN AGARWAL, bricks, bowling pins, arrow keys, etc.
+        this.body = new CANNON.Body({
+            mass: 0,
+            type: CANNON.Body.KINEMATIC,
+            material: this.physics.materials.items.dummy
+        })
+        this.body.allowSleep = false
+        this.body.collisionResponse = false
+        this.body.position.set(0, 0, - 100)
+
+        // Fuselage + landing gear reach (reaches close to ground z=0 when landing/skimming)
+        this.body.addShape(
+            new CANNON.Box(new CANNON.Vec3(2.05, 0.48, 0.56)),
+            new CANNON.Vec3(0, 0, - 0.10)
+        )
+        // Main swept wings
+        this.body.addShape(
+            new CANNON.Box(new CANNON.Vec3(0.68, 2.30, 0.22)),
+            new CANNON.Vec3(- 0.18, 0, - 0.06)
+        )
+
+        // Cooldown map so dynamic bodies receive one crisp knock impulse per pass
+        this._hitCooldown = new WeakMap()
+        this.body.addEventListener('collide', (_event) =>
+        {
+            if(!this.active) return
+            const other = _event.body
+            if(!other || other.mass <= 0 || other === this.physics.car.chassis.body) return
+
+            other.wakeUp()
+
+            const now = this.time.elapsed
+            const last = this._hitCooldown.get(other) || 0
+            if(now - last < 180) return
+            this._hitCooldown.set(other, now)
+
+            const spd = Math.max(Math.abs(this.speed), 3.5)
+            const dirX = Math.cos(this.heading) * Math.sign(this.speed || 1)
+            const dirY = Math.sin(this.heading) * Math.sign(this.speed || 1)
+            // Push slightly outward from fuselage center + forward along flight path + playful lift
+            const ox = other.position.x - this.position.x
+            const oy = other.position.y - this.position.y
+            const dist = Math.hypot(ox, oy) || 1
+            const impulseScale = Math.min(18, spd * 0.85) * Math.min(other.mass, 2.5)
+            other.applyImpulse(
+                new CANNON.Vec3(
+                    (dirX * 0.72 + (ox / dist) * 0.45) * impulseScale,
+                    (dirY * 0.72 + (oy / dist) * 0.45) * impulseScale,
+                    0.32 * impulseScale
+                ),
+                other.position
+            )
+        })
+
+        this.physics.world.addBody(this.body)
+    }
+
     setShadow()
     {
         const canvas = document.createElement('canvas')
@@ -590,7 +651,7 @@ export default class Plane
                 this.setActive(!this.active)
                 return
             }
-            if(e.code === 'Space' || e.code === 'KeyE')
+            if(e.code === 'Space')
             {
                 this.input.ascend = true
             }
@@ -602,7 +663,7 @@ export default class Plane
 
         window.addEventListener('keyup', (e) =>
         {
-            if(e.code === 'Space' || e.code === 'KeyE')
+            if(e.code === 'Space')
             {
                 this.input.ascend = false
             }
@@ -682,6 +743,8 @@ export default class Plane
 
             this.container.visible = true
             this.shadowMesh.visible = true
+            this.body.collisionResponse = true
+            this.body.position.set(this.position.x, this.position.y, this.position.z)
             this.camera.pan.reset()
         }
         else
@@ -689,6 +752,9 @@ export default class Plane
             // Switch back to car mode safely right below the plane
             this.container.visible = false
             this.shadowMesh.visible = false
+            this.body.collisionResponse = false
+            this.body.position.set(0, 0, - 100)
+            this.body.velocity.setZero()
             this.input.ascend = false
             this.input.descend = false
 
@@ -844,13 +910,59 @@ export default class Plane
             this.pitch += (targetPitch - this.pitch) * Math.min(1, dt * 6)
 
             // Move horizontally
-            this.position.x += Math.cos(this.heading) * this.speed * dt
-            this.position.y += Math.sin(this.heading) * this.speed * dt
+            const vx = Math.cos(this.heading) * this.speed
+            const vy = Math.sin(this.heading) * this.speed
+            this.position.x += vx * dt
+            this.position.y += vy * dt
 
             // Update plane visual transform
             this.container.position.copy(this.position)
             this.model.rotation.order = 'ZYX'
             this.model.rotation.set(this.bank, this.pitch, this.heading)
+
+            // Sync kinematic Cannon.js collision body (position, exact rotation, real velocity)
+            this.body.position.set(this.position.x, this.position.y, this.position.z)
+            this.body.quaternion.set(
+                this.model.quaternion.x,
+                this.model.quaternion.y,
+                this.model.quaternion.z,
+                this.model.quaternion.w
+            )
+            this.body.velocity.set(vx, vy, this.verticalSpeed)
+
+            // Subtle propeller/jet downwash breeze when skimming low over knockable objects
+            if(this.position.z < 2.1 && Math.abs(this.speed) > 1.5)
+            {
+                for(const b of this.physics.world.bodies)
+                {
+                    if(b.mass <= 0 || b === body || b === this.body) continue
+                    const dx = b.position.x - this.position.x
+                    const dy = b.position.y - this.position.y
+                    const dz = b.position.z - this.position.z
+                    if(dz > 1.2 || dx * dx + dy * dy > 7.8) continue
+                    b.wakeUp()
+                    // Also trigger a crisp impact knock when overlapping body bounds (handles sleeping bodies in Cannon 0.6)
+                    if(dx * dx + dy * dy < 4.4 && Math.abs(dz) < 1.15)
+                    {
+                        const now = this.time.elapsed
+                        const last = this._hitCooldown.get(b) || 0
+                        if(now - last >= 220)
+                        {
+                            this._hitCooldown.set(b, now)
+                            const d = Math.hypot(dx, dy) || 1
+                            const k = Math.min(12, Math.abs(this.speed) * 0.6) * Math.min(b.mass, 2.2)
+                            b.applyImpulse(
+                                new CANNON.Vec3(
+                                    (Math.cos(this.heading) * 0.65 + (dx / d) * 0.5) * k,
+                                    (Math.sin(this.heading) * 0.65 + (dy / d) * 0.5) * k,
+                                    0.28 * k
+                                ),
+                                b.position
+                            )
+                        }
+                    }
+                }
+            }
 
             // Retract landing gear visually when well airborne
             const gearFactor = 1 - Math.min(1, Math.max(0, (this.position.z - 1.6) / 1.5))
